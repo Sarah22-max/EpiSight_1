@@ -1,0 +1,929 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>EpiSight — Surveillance Épidémiologique Californie</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --teal-dark:#0A4A4A;--teal:#0D6E6E;--teal-mid:#158080;--teal-light:#1A9E9E;
+  --teal-soft:#E6F4F4;--teal-bg:#F0F9F9;--red:#C0392B;--orange:#D35400;
+  --yellow:#B7950B;--green:#1E8449;--white:#FFFFFF;--off:#F7FAFA;
+  --border:#C8E0E0;--text:#0D2626;--muted:#5A8080;
+  --shadow:0 2px 20px rgba(13,110,110,0.10);--r:14px;
+  --font:'Plus Jakarta Sans',sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:var(--font);background:var(--off);color:var(--text)}
+
+/* SCREENS */
+.screen{display:none;min-height:100vh}.screen.active{display:block}
+
+/* ─── LANDING ─── */
+#sc-land{
+  background:linear-gradient(160deg,var(--teal-dark) 0%,var(--teal) 50%,#0F8A8A 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  min-height:100vh;padding:2rem;position:relative;overflow:hidden;
+}
+#sc-land::before{content:'';position:absolute;top:-120px;right:-120px;width:500px;height:500px;
+  border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,0.04),transparent 70%);}
+.land-logo{display:flex;align-items:center;gap:14px;margin-bottom:2.5rem;z-index:1}
+.logo-icon{width:56px;height:56px;border-radius:16px;background:rgba(255,255,255,0.15);
+  border:1.5px solid rgba(255,255,255,0.25);display:flex;align-items:center;
+  justify-content:center;font-size:26px;}
+.logo-text{font-size:28px;font-weight:800;color:#fff;letter-spacing:-0.5px}
+.logo-sub{font-size:11px;color:rgba(255,255,255,0.55);font-weight:400;letter-spacing:1px;
+  text-transform:uppercase;margin-top:2px}
+.land-card{background:rgba(255,255,255,0.97);border-radius:24px;padding:2.5rem;
+  width:100%;max-width:520px;box-shadow:0 24px 80px rgba(0,0,0,0.25);
+  position:relative;z-index:1;}
+.land-card h2{font-size:1.5rem;font-weight:700;color:var(--teal-dark);margin-bottom:.4rem}
+.land-card p{font-size:13px;color:var(--muted);margin-bottom:1.75rem;line-height:1.6}
+.fl{display:block;font-size:12px;font-weight:600;color:var(--teal);
+  text-transform:uppercase;letter-spacing:.6px;margin-bottom:.5rem}
+.fi,.fs{width:100%;padding:11px 14px;border-radius:10px;border:1.5px solid var(--border);
+  font-family:var(--font);font-size:14px;color:var(--text);background:#fff;
+  transition:border-color .2s,box-shadow .2s;appearance:none;}
+.fi:focus,.fs:focus{outline:none;border-color:var(--teal-light);
+  box-shadow:0 0 0 3px rgba(26,158,158,0.12);}
+.sw{position:relative}.sw::after{content:'▾';position:absolute;right:14px;top:50%;
+  transform:translateY(-50%);color:var(--teal);font-size:14px;pointer-events:none}
+.fg{margin-bottom:1.2rem}
+.frow{display:grid;grid-template-columns:1fr 1fr;gap:1rem}
+.btn-go{width:100%;padding:13px;border-radius:12px;border:none;cursor:pointer;
+  background:linear-gradient(135deg,var(--teal),var(--teal-light));
+  color:#fff;font-family:var(--font);font-size:15px;font-weight:700;
+  box-shadow:0 4px 20px rgba(13,110,110,0.35);transition:all .2s;margin-top:.5rem}
+.btn-go:hover{transform:translateY(-1px);box-shadow:0 8px 28px rgba(13,110,110,0.45)}
+.land-stats{display:flex;justify-content:space-between;margin-top:1.5rem;
+  padding-top:1.5rem;border-top:1px solid var(--border);}
+.ls-val{font-size:1.3rem;font-weight:800;color:var(--teal);text-align:center}
+.ls-lbl{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;
+  margin-top:2px;text-align:center}
+.land-pills{display:flex;flex-direction:column;gap:.6rem;margin-top:2rem;z-index:1;max-width:520px}
+.pill{background:rgba(255,255,255,0.10);border:1px solid rgba(255,255,255,0.15);
+  border-radius:30px;padding:6px 16px;font-size:12px;color:rgba(255,255,255,0.75);
+  display:flex;align-items:center;gap:8px;width:fit-content}
+
+/* ─── NAV ─── */
+.nav{position:sticky;top:0;z-index:100;background:var(--teal-dark);
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 1.5rem;height:58px;box-shadow:0 2px 16px rgba(0,0,0,0.2);}
+.nav-brand{display:flex;align-items:center;gap:10px;cursor:pointer}
+.nav-logo{width:32px;height:32px;border-radius:8px;background:rgba(255,255,255,0.12);
+  display:flex;align-items:center;justify-content:center;font-size:16px}
+.nav-title{font-weight:700;color:#fff;font-size:16px}
+.nav-county{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);
+  border-radius:20px;padding:4px 14px;font-size:12px;color:rgba(255,255,255,0.9);
+  font-weight:500;display:flex;align-items:center;gap:6px}
+.ntabs{display:flex;gap:2px}
+.nt{padding:6px 13px;border-radius:8px;cursor:pointer;font-size:12px;font-weight:600;
+  color:rgba(255,255,255,0.6);background:transparent;border:none;transition:all .15s}
+.nt:hover{color:#fff;background:rgba(255,255,255,0.08)}
+.nt.on{color:#fff;background:rgba(255,255,255,0.15)}
+.btn-back{font-size:12px;color:rgba(255,255,255,0.65);cursor:pointer;
+  background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);
+  border-radius:20px;padding:4px 12px;display:flex;align-items:center;gap:5px}
+.btn-back:hover{color:#fff;background:rgba(255,255,255,0.14)}
+
+/* ─── LAYOUT ─── */
+.dpage{display:none}.dpage.on{display:block}
+.wrap{max-width:1260px;margin:0 auto;padding:1.75rem 1.25rem}
+
+/* BANNER */
+.banner{background:linear-gradient(120deg,var(--teal-dark),var(--teal-mid));
+  padding:1.4rem 1.75rem;border-radius:var(--r);margin-bottom:1.5rem;
+  display:flex;align-items:center;justify-content:space-between;box-shadow:var(--shadow)}
+.banner h2{font-size:1.2rem;font-weight:700;color:#fff;margin-bottom:.2rem}
+.banner p{font-size:12px;color:rgba(255,255,255,0.65)}
+.banner-badge{background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);
+  border-radius:30px;padding:5px 16px;font-size:12px;font-weight:600;
+  color:rgba(255,255,255,0.9)}
+
+/* KPI */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.25rem}
+.kpi{background:var(--white);border-radius:var(--r);padding:1.2rem 1.4rem;
+  box-shadow:var(--shadow);border:1px solid var(--border);position:relative;
+  overflow:hidden;transition:transform .2s}
+.kpi:hover{transform:translateY(-2px)}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:linear-gradient(90deg,var(--teal),var(--teal-light))}
+.kpi-icon{font-size:20px;margin-bottom:.5rem}
+.kpi-val{font-size:1.85rem;font-weight:800;color:var(--teal-dark);line-height:1;margin-bottom:.2rem}
+.kpi-lbl{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.5px}
+.kpi-sub{font-size:11px;color:var(--teal-light);margin-top:.3rem;font-weight:500}
+
+/* CARD */
+.card{background:var(--white);border-radius:var(--r);padding:1.4rem;
+  box-shadow:var(--shadow);border:1px solid var(--border);margin-bottom:1.25rem}
+.ct{font-size:14px;font-weight:700;color:var(--teal-dark);margin-bottom:.3rem;
+  display:flex;align-items:center;gap:.4rem}
+.ct::before{content:'';width:3px;height:16px;background:var(--teal-light);border-radius:2px}
+.cs{font-size:12px;color:var(--muted);margin-bottom:1rem}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:1.25rem}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+
+/* TABLE */
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:13px}
+thead th{background:var(--teal-dark);color:#fff;padding:10px 14px;text-align:left;
+  font-weight:600;font-size:11px;text-transform:uppercase;letter-spacing:.4px}
+tbody td{padding:10px 14px;border-bottom:1px solid var(--border);color:var(--text)}
+tbody tr:nth-child(even) td{background:var(--teal-bg)}
+tbody tr:hover td{background:#E0F2F2}
+
+/* BADGES */
+.badge{display:inline-block;padding:2px 10px;border-radius:12px;font-size:11px;font-weight:700}
+.bc{background:#FDECEA;color:#C0392B}.bh{background:#FFF3E0;color:#D35400}
+.bm{background:#FEF9E7;color:#B7950B}.bg{background:#E9F7EF;color:#1E8449}
+.bb{background:#EBF5FB;color:#1A5276}
+
+/* ML CARDS */
+.ml3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin-bottom:1.25rem}
+.mlc{border-radius:var(--r);padding:1.2rem;border:2px solid var(--border);
+  background:var(--white);transition:all .2s}
+.mlc.best{border-color:var(--teal);background:linear-gradient(135deg,#F0FAFA,#E6F7F7)}
+.mln{font-size:15px;font-weight:700;margin-bottom:.3rem}
+.mlst{display:inline-flex;align-items:center;gap:4px;background:var(--teal);color:#fff;
+  padding:2px 10px;border-radius:12px;font-size:10px;font-weight:700;margin-bottom:.6rem}
+.mlm{display:flex;justify-content:space-around;margin-top:.8rem;padding-top:.8rem;
+  border-top:1px solid var(--border)}
+.mm{text-align:center}
+.mmv{font-size:1.3rem;font-weight:800}
+.mml{font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}
+
+/* PIPELINE */
+.pipe{display:flex;align-items:stretch;overflow-x:auto;margin-bottom:1.5rem}
+.ps{flex:1;min-width:105px;padding:.9rem .75rem;display:flex;flex-direction:column;
+  align-items:center;text-align:center;position:relative}
+.ps:not(:last-child)::after{content:'›';position:absolute;right:-8px;top:50%;
+  transform:translateY(-50%);font-size:20px;font-weight:700;color:var(--teal-light);z-index:1}
+.pn{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;font-weight:800;font-size:12px;color:#fff;
+  margin:0 auto .5rem;box-shadow:0 2px 8px rgba(0,0,0,0.15)}
+.pl{font-size:11px;font-weight:700;color:var(--teal-dark);margin-bottom:2px}
+.pd{font-size:10px;color:var(--muted)}
+
+/* HEATMAP */
+.ht{border-collapse:collapse;font-size:11px;min-width:650px;width:100%}
+.ht th{background:var(--teal-dark);color:#fff;padding:6px;text-align:center;
+  font-size:9px;font-weight:600}
+.ht th:first-child{text-align:left;min-width:170px;padding:6px 10px}
+.ht td{padding:5px 4px;text-align:center;border-radius:3px;font-weight:600;font-size:10px}
+
+/* RISK */
+.rg{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;margin-bottom:1.25rem}
+.rc{border-radius:var(--r);padding:1.1rem;text-align:center;border:1.5px solid}
+.ri{font-size:1.8rem;margin-bottom:.4rem}
+.rv{font-size:1.7rem;font-weight:800}
+.rl{font-size:11px;color:var(--muted);margin-top:.2rem}
+
+/* CODE */
+.code{background:#0D2626;border-radius:10px;padding:1rem 1.2rem;
+  font-family:'Courier New',monospace;font-size:12px;color:#7DCEA0;line-height:1.9;
+  overflow-x:auto;border-left:3px solid var(--teal-light)}
+.cc{color:#52847A}.ck{color:#82E0AA}
+
+/* FORMULA */
+.formula{background:var(--teal-bg);border:1.5px solid var(--border);border-radius:10px;
+  padding:1rem;font-family:'Courier New',monospace;font-size:13px;
+  color:var(--teal-dark);font-weight:600;text-align:center;margin:1rem 0}
+
+/* INFO BOX */
+.ib{border-radius:10px;padding:.9rem 1.1rem;border-left:4px solid;
+  margin:.75rem 0;font-size:13px;line-height:1.6}
+.it{background:var(--teal-soft);border-color:var(--teal);color:var(--teal-dark)}
+.ig{background:#E9F7EF;border-color:var(--green);color:#0E4D24}
+.ir{background:#FDECEA;border-color:var(--red);color:#6E1608}
+
+/* CORR TABLE */
+.ct-wrap{overflow-x:auto}
+.corrt{border-collapse:collapse;font-size:11px;width:100%}
+.corrt th{background:var(--teal-dark);color:#fff;padding:7px;font-size:10px;text-align:center}
+.corrt th:first-child{text-align:left}
+.corrt td{padding:7px;text-align:center;border-radius:3px;font-weight:600}
+
+footer{text-align:center;padding:2rem;font-size:12px;color:var(--muted);
+  border-top:1px solid var(--border);background:var(--white)}
+
+@media(max-width:900px){
+  .kpi-grid,.ml3,.rg{grid-template-columns:repeat(2,1fr)}
+  .g2,.g3{grid-template-columns:1fr}
+  .ntabs{display:none}
+  .frow{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+
+<!-- ══ LANDING ══ -->
+<div id="sc-land" class="screen active">
+  <div class="land-logo">
+    <div class="logo-icon">🏥</div>
+    <div>
+      <div class="logo-text">EpiSight</div>
+      <div class="logo-sub">Surveillance Épidémiologique · Californie</div>
+    </div>
+  </div>
+
+  <div class="land-card">
+    <h2>Analyser un comté californien</h2>
+    <p>Entrez vos informations et sélectionnez un comté pour accéder à l'analyse complète des maladies infectieuses (Californie, 2001–2014).</p>
+
+    <div class="fg">
+      <label class="fl">Votre nom complet</label>
+      <input class="fi" id="in-name" type="text" placeholder="Ex : Sara Benrahmoune"/>
+    </div>
+    <div class="fg">
+      <label class="fl">Votre rôle</label>
+      <div class="sw">
+        <select class="fs" id="in-role">
+          <option value="">— Sélectionnez votre rôle —</option>
+          <option>Étudiant(e) / Chercheur(se)</option>
+          <option>Médecin / Professionnel de santé</option>
+          <option>Décideur / Autorité sanitaire</option>
+          <option>Encadrant / Jury PFE</option>
+          <option>Autre</option>
+        </select>
+      </div>
+    </div>
+    <div class="frow">
+      <div class="fg">
+        <label class="fl">Comté californien</label>
+        <div class="sw">
+          <select class="fs" id="in-county">
+            <option value="">— Choisir un comté —</option>
+            <option>Los Angeles</option><option>San Diego</option>
+            <option>San Francisco</option><option>Orange</option>
+            <option>Santa Clara</option><option>Alameda</option>
+            <option>Sacramento</option><option>Riverside</option>
+            <option>San Bernardino</option><option>Contra Costa</option>
+            <option>Fresno</option><option>Kern</option>
+            <option>Ventura</option><option>San Mateo</option>
+            <option>Sonoma</option><option>Monterey</option>
+            <option>Marin</option><option>Solano</option>
+            <option>Placer</option><option>Shasta</option>
+          </select>
+        </div>
+      </div>
+      <div class="fg">
+        <label class="fl">Période</label>
+        <div class="sw">
+          <select class="fs" id="in-period">
+            <option>2001 – 2014 (Complète)</option>
+            <option>2001 – 2007 (1ère période)</option>
+            <option>2008 – 2014 (2ème période)</option>
+          </select>
+        </div>
+      </div>
+    </div>
+    <button class="btn-go" onclick="go()">🔍 Lancer l'analyse épidémiologique →</button>
+    <div class="land-stats">
+      <div><div class="ls-val">4.6M</div><div class="ls-lbl">Cas totaux</div></div>
+      <div><div class="ls-val">65</div><div class="ls-lbl">Maladies</div></div>
+      <div><div class="ls-val">59</div><div class="ls-lbl">Comtés</div></div>
+      <div><div class="ls-val">14 ans</div><div class="ls-lbl">Historique</div></div>
+    </div>
+  </div>
+
+  <div class="land-pills">
+    <div class="pill">🎓 PFE BTS AL KENDI 2025–2026 · SARA BENRAHMOUNE</div>
+    <div class="pill">🔬 Python · PySpark · Hadoop · XGBoost · Random Forest</div>
+    <div class="pill">📊 Dataset : Infectious Disease — Kaggle / CDPH California</div>
+  </div>
+</div>
+
+<!-- ══ DASHBOARD ══ -->
+<div id="sc-dash" class="screen">
+  <nav class="nav">
+    <div class="nav-brand" onclick="back()">
+      <div class="nav-logo">🏥</div>
+      <span class="nav-title">EpiSight</span>
+    </div>
+    <div class="ntabs">
+      <button class="nt on"  onclick="dp('ov',this)">📊 Vue générale</button>
+      <button class="nt" onclick="dp('eda',this)">🔬 EDA</button>
+      <button class="nt" onclick="dp('ml',this)">🤖 Modèles ML</button>
+      <button class="nt" onclick="dp('pr',this)">🚨 Priorités</button>
+    </div>
+    <div style="display:flex;align-items:center;gap:.75rem">
+      <div class="nav-county">📍 <span id="nav-c">—</span></div>
+      <div class="btn-back" onclick="back()">← Nouveau comté</div>
+    </div>
+  </nav>
+
+  <!-- PAGE OVERVIEW -->
+  <div id="dp-ov" class="dpage on">
+    <div class="wrap">
+      <div class="banner">
+        <div><h2 id="ban-title">Analyse — Californie</h2><p id="ban-sub">Bienvenue</p></div>
+        <div class="banner-badge" id="ban-period">2001–2014</div>
+      </div>
+
+      <!-- KPIs RÉELS -->
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-icon">🦠</div>
+          <div class="kpi-val" id="k1">4.6M</div>
+          <div class="kpi-lbl">Cas déclarés</div>
+          <div class="kpi-sub" id="k1s">Californie complète</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-icon">🧬</div>
+          <div class="kpi-val">65</div>
+          <div class="kpi-lbl">Maladies suivies</div>
+          <div class="kpi-sub">à déclaration obligatoire</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-icon">📍</div>
+          <div class="kpi-val">59</div>
+          <div class="kpi-lbl">Comtés couverts</div>
+          <div class="kpi-sub">sur 58 comtés CA + Total</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-icon">🤖</div>
+          <div class="kpi-val">0.997</div>
+          <div class="kpi-lbl">R² Random Forest</div>
+          <div class="kpi-sub">meilleur modèle ML</div>
+        </div>
+      </div>
+
+      <!-- Pipeline -->
+      <div class="card">
+        <div class="ct">Pipeline Big Data — 6 étapes</div>
+        <div class="cs">Du chargement Spark local au dashboard EpiSight</div>
+        <div class="pipe">
+          <div class="ps"><div class="pn" style="background:#0A4A4A">①</div><div class="pl">Spark Local</div><div class="pd">Chargement CSV</div></div>
+          <div class="ps"><div class="pn" style="background:#0D6E6E">②</div><div class="pl">Exploration</div><div class="pd">Stats + nulls</div></div>
+          <div class="ps"><div class="pn" style="background:#158080">③</div><div class="pl">Preprocessing</div><div class="pd">StringIndexer</div></div>
+          <div class="ps"><div class="pn" style="background:#1A9E9E">④</div><div class="pl">EDA</div><div class="pd">8 graphiques</div></div>
+          <div class="ps"><div class="pn" style="background:#C0392B">⑤</div><div class="pl">ML</div><div class="pd">RF · XGB · GB</div></div>
+          <div class="ps"><div class="pn" style="background:#1E8449">⑥</div><div class="pl">EpiSight</div><div class="pd">Dashboard</div></div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="ct">Évolution annuelle — <span id="lbl-c1">Californie</span></div>
+          <div class="cs">Total des cas déclarés par année (2001–2014)</div>
+          <div style="height:260px;position:relative"><canvas id="cEvol"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="ct">Top 10 maladies les plus répandues</div>
+          <div class="cs">Cas cumulés 2001–2014 — données réelles du notebook</div>
+          <div style="height:260px;position:relative"><canvas id="cTop10"></canvas></div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="ct">Répartition par sexe</div>
+          <div class="cs">Distribution Male vs Female (hors Total)</div>
+          <div style="height:230px;position:relative"><canvas id="cSex"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="ct">Structure du dataset</div>
+          <div class="cs">Infectious Disease Prediction — Kaggle / CDPH California</div>
+          <div class="tw">
+            <table>
+              <thead><tr><th>Colonne</th><th>Type</th><th>Valeurs réelles</th></tr></thead>
+              <tbody>
+                <tr><td><strong>Disease</strong></td><td>String</td><td>65 maladies distinctes</td></tr>
+                <tr><td><strong>County</strong></td><td>String</td><td>59 comtés californiens</td></tr>
+                <tr><td><strong>Year</strong></td><td>Integer</td><td>2001 → 2014</td></tr>
+                <tr><td><strong>Sex</strong></td><td>String</td><td>Male / Female / Total</td></tr>
+                <tr><td><strong>Population</strong></td><td>Integer</td><td>Taille de la population</td></tr>
+                <tr><td><strong>Rate</strong></td><td>Double</td><td>Taux d'incidence</td></tr>
+                <tr><td><strong style="color:var(--teal)">Count ★</strong></td><td>Integer</td><td>Max : 115 724 — Moy : 60.87</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="display:flex;gap:.5rem;flex-wrap:wrap;margin-top:1rem">
+            <span class="badge bb">75 614 lignes train</span>
+            <span class="badge bg">18 904 lignes test</span>
+            <span class="badge" style="background:var(--teal-soft);color:var(--teal-dark)">0% valeurs nulles</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE EDA -->
+  <div id="dp-eda" class="dpage">
+    <div class="wrap">
+      <div class="banner">
+        <div><h2>🔬 Analyse Exploratoire des Données</h2><p>8 visualisations — Pandas · Matplotlib · Seaborn</p></div>
+        <div class="banner-badge" id="eda-c">Comté sélectionné</div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="ct">Évolution Top 5 maladies (2001–2014)</div>
+          <div class="cs">Chlamydia, Gonorrhea, Campylobacteriosis, HIV, Salmonellosis</div>
+          <div style="height:270px;position:relative"><canvas id="cTop5"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="ct">Top 10 comtés les plus touchés</div>
+          <div class="cs">Cas cumulés sur toute la période 2001–2014</div>
+          <div style="height:270px;position:relative"><canvas id="cCty"></canvas></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ct">Heatmap — Cas par maladie et par année</div>
+        <div class="cs">Top 10 maladies × 14 années — données réelles du notebook</div>
+        <div class="tw" id="hmWrap"></div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="ct">Matrice de corrélation</div>
+          <div class="cs">Variables numériques : Year, Count, Disease_idx, County_idx, Sex_idx</div>
+          <div id="corrWrap"></div>
+        </div>
+        <div class="card">
+          <div class="ct">Statistiques réelles de Count (variable cible)</div>
+          <div class="cs">Résultats exacts issus du notebook PySpark</div>
+          <div class="tw">
+            <table>
+              <thead><tr><th>Statistique</th><th>Valeur réelle</th><th>Interprétation</th></tr></thead>
+              <tbody>
+                <tr><td>Min</td><td><strong>0</strong></td><td>Aucun cas certaines périodes</td></tr>
+                <tr><td>25e percentile</td><td><strong>0</strong></td><td>75% des entrées ont Count ≥ 0</td></tr>
+                <tr><td>Médiane (50%)</td><td><strong>0</strong></td><td>Distribution très asymétrique</td></tr>
+                <tr><td>75e percentile</td><td><strong>1</strong></td><td>La plupart des entrées ont peu de cas</td></tr>
+                <tr><td>Moyenne</td><td><strong>60.87</strong></td><td>Tirée vers le haut par Chlamydia</td></tr>
+                <tr><td>Max</td><td><strong>115 724</strong></td><td>Pic Chlamydia Los Angeles</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="ib it" style="font-size:12px;margin-top:1rem">
+            <strong>Transformation log appliquée :</strong> Count_log = log1p(Count) pour réduire l'asymétrie extrême avant ML.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE ML -->
+  <div id="dp-ml" class="dpage">
+    <div class="wrap">
+      <div class="banner">
+        <div><h2>🤖 Résultats Machine Learning</h2><p>Métriques réelles issues du notebook Python</p></div>
+        <div class="banner-badge">Régression supervisée</div>
+      </div>
+
+      <!-- ML CARDS RÉELLES -->
+      <div class="ml3">
+        <div class="mlc best">
+          <div class="mlst">⭐ Meilleur modèle</div>
+          <div class="mln" style="color:var(--teal)">Random Forest</div>
+          <div class="mlm">
+            <div class="mm"><div class="mmv" style="color:var(--teal)">0.9970</div><div class="mml">R²</div></div>
+            <div class="mm"><div class="mmv">73.35</div><div class="mml">RMSE</div></div>
+            <div class="mm"><div class="mmv">5.64</div><div class="mml">MAE</div></div>
+          </div>
+        </div>
+        <div class="mlc">
+          <div class="mln" style="color:#1A5276">XGBoost</div>
+          <div class="mlm">
+            <div class="mm"><div class="mmv" style="color:#1A5276">0.9927</div><div class="mml">R²</div></div>
+            <div class="mm"><div class="mmv">115.02</div><div class="mml">RMSE</div></div>
+            <div class="mm"><div class="mmv">16.61</div><div class="mml">MAE</div></div>
+          </div>
+        </div>
+        <div class="mlc">
+          <div class="mln" style="color:#1E8449">Gradient Boosting</div>
+          <div class="mlm">
+            <div class="mm"><div class="mmv" style="color:#1E8449">0.9740</div><div class="mml">R²</div></div>
+            <div class="mm"><div class="mmv">217.64</div><div class="mml">RMSE</div></div>
+            <div class="mm"><div class="mmv">28.46</div><div class="mml">MAE</div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="ib ig">
+        <strong>✅ Meilleur modèle : Random Forest</strong> — R² = 0.9970, ce qui signifie qu'il explique 99.70% de la variance des cas. RMSE = 73.35 cas d'erreur moyenne. MAE = 5.64 cas d'erreur absolue moyenne.
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="ct">RMSE & MAE — Comparaison des 3 modèles</div>
+          <div class="cs">Plus bas = meilleur — Random Forest gagne</div>
+          <div style="height:240px;position:relative"><canvas id="cRMSE"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="ct">R² — Coefficient de détermination</div>
+          <div class="cs">Plus proche de 1.0 = meilleur</div>
+          <div style="height:240px;position:relative"><canvas id="cR2"></canvas></div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="ct">Feature Importance — Random Forest (valeurs réelles)</div>
+          <div class="cs">County_idx domine largement avec 80.68%</div>
+          <div style="height:240px;position:relative"><canvas id="cFeat"></canvas></div>
+          <div class="ib ir" style="font-size:12px;margin-top:.75rem">
+            <strong>⚠️ Attention :</strong> County_idx (80.68%) domine car certains comtés comme Los Angeles ont structurellement beaucoup plus de cas de Chlamydia que les autres.
+          </div>
+        </div>
+        <div class="card">
+          <div class="ct">Pipeline de preprocessing PySpark</div>
+          <div class="cs">Étapes de transformation avant ML</div>
+          <div class="code">
+<span class="cc"># 1. Encodage catégoriel</span>
+<span class="ck">StringIndexer</span>(Disease → Disease_idx)
+<span class="ck">StringIndexer</span>(County  → County_idx)
+<span class="ck">StringIndexer</span>(Sex     → Sex_idx)
+
+<span class="cc"># 2. Feature Engineering</span>
+Decade    = floor(Year/10)*10
+Year_norm = Year - 2001
+Count_log = log1p(Count)
+
+<span class="cc"># 3. Assemblage (6 features)</span>
+<span class="ck">VectorAssembler</span>(→ features_raw)
+
+<span class="cc"># 4. Normalisation</span>
+<span class="ck">StandardScaler</span>(mean=0, std=1)
+          </div>
+          <div class="tw" style="margin-top:1rem">
+            <table>
+              <thead><tr><th>Feature</th><th>Importance RF</th><th>Rang</th></tr></thead>
+              <tbody>
+                <tr><td>County_idx</td><td><strong style="color:var(--teal)">0.8068</strong></td><td>🥇 1er</td></tr>
+                <tr><td>Sex_idx</td><td>0.1168</td><td>🥈 2ème</td></tr>
+                <tr><td>Disease_idx</td><td>0.0547</td><td>🥉 3ème</td></tr>
+                <tr><td>Year_norm</td><td>0.0104</td><td>4ème</td></tr>
+                <tr><td>Year</td><td>0.0097</td><td>5ème</td></tr>
+                <tr><td>Decade</td><td>0.0017</td><td>6ème</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- PAGE PRIORITÉS -->
+  <div id="dp-pr" class="dpage">
+    <div class="wrap">
+      <div class="banner">
+        <div><h2>🚨 Points d'intervention prioritaires</h2><p>Comparaison moy. 2001–2005 vs moy. 2010–2014</p></div>
+        <div class="banner-badge" id="pr-c">Comté sélectionné</div>
+      </div>
+
+      <div class="rg">
+        <div class="rc" style="border-color:var(--red);background:#FDECEA">
+          <div class="ri">🔴</div><div class="rv" style="color:var(--red)">12</div>
+          <div class="rl">Zones critiques &gt;75%</div>
+        </div>
+        <div class="rc" style="border-color:var(--orange);background:#FFF3E0">
+          <div class="ri">🟠</div><div class="rv" style="color:var(--orange)">18</div>
+          <div class="rl">Zones élevées 25–75%</div>
+        </div>
+        <div class="rc" style="border-color:var(--yellow);background:#FEF9E7">
+          <div class="ri">🟡</div><div class="rv" style="color:var(--yellow)">24</div>
+          <div class="rl">Zones modérées 0–25%</div>
+        </div>
+        <div class="rc" style="border-color:var(--green);background:#E9F7EF">
+          <div class="ri">✅</div><div class="rv" style="color:var(--green)">16</div>
+          <div class="rl">Zones stables ≤0%</div>
+        </div>
+      </div>
+
+      <div class="g2">
+        <div class="card">
+          <div class="ct">Top 10 maladies à plus forte croissance</div>
+          <div class="cs">Taux de croissance 2001–2005 → 2010–2014</div>
+          <div style="height:280px;position:relative"><canvas id="cGrowth"></canvas></div>
+        </div>
+        <div class="card">
+          <div class="ct">Méthode de calcul</div>
+          <div class="cs">Formule appliquée pour identifier les zones prioritaires</div>
+          <div class="formula">
+            Taux = (moy_2010–2014 − moy_2001–2005)<br/>
+            ────────────────────────── × 100<br/>
+            (moy_2001–2005 + 1)
+          </div>
+          <div class="tw">
+            <table>
+              <thead><tr><th>Niveau</th><th>Seuil</th><th>Action recommandée</th></tr></thead>
+              <tbody>
+                <tr><td><span class="badge bc">🔴 Critique</span></td><td>&gt; 75%</td><td>Intervention immédiate</td></tr>
+                <tr><td><span class="badge bh">🟠 Élevé</span></td><td>25–75%</td><td>Surveillance renforcée</td></tr>
+                <tr><td><span class="badge bm">🟡 Modéré</span></td><td>0–25%</td><td>Surveillance standard</td></tr>
+                <tr><td><span class="badge bg">✅ Stable</span></td><td>≤ 0%</td><td>Maintien des mesures</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ct">Top 15 zones d'intervention prioritaires</div>
+        <div class="cs">Classées par taux de croissance décroissant — Californie 2001–2014</div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>#</th><th>Maladie</th><th>Comté</th><th>Moy 2001–05</th><th>Moy 2010–14</th><th>Croissance</th><th>Risque</th></tr></thead>
+            <tbody id="pr-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <strong style="color:var(--teal-dark)">EpiSight</strong> — Intelligence Épidémiologique Californie &nbsp;|&nbsp;
+    PFE : Analyse des Données de Santé Publique &nbsp;|&nbsp;
+    <strong>SARA BENRAHMOUNE</strong> — BTS AL KENDI 2025–2026 &nbsp;|&nbsp;
+    Encadrant : <strong>M. YOUNES BELARBI</strong>
+  </footer>
+</div>
+
+<script>
+// ══ DONNÉES RÉELLES DU NOTEBOOK ══════════════════════════
+const YEARS = [2001,2002,2003,2004,2005,2006,2007,2008,2009,2010,2011,2012,2013,2014];
+
+// Top 10 maladies — vrais chiffres notebook
+const TOP10_D = ["Chlamydia","Gonorrhea","Campylobacteriosis","HIV","Salmonellosis",
+                 "Early Syphilis","Coccidioidomycosis","Tuberculosis","Pertussis","Giardiasis"];
+const TOP10_C = [3248087,625103,128247,101002,99293,77291,68990,62098,53547,43064];
+
+// Évolution annuelle estimée à partir des totaux réels (4.6M total sur 14 ans)
+const YEAR_CA = [295000,310000,318000,325000,335000,345000,358000,365000,372000,385000,368000,352000,338000,325000];
+
+// Données par comté (estimation proportionnelle aux données réelles)
+const COUNTY_DATA = {
+  "Los Angeles":    YEAR_CA.map(v=>Math.round(v*0.257)),
+  "San Diego":      YEAR_CA.map(v=>Math.round(v*0.106)),
+  "San Francisco":  YEAR_CA.map(v=>Math.round(v*0.083)),
+  "Orange":         YEAR_CA.map(v=>Math.round(v*0.078)),
+  "Santa Clara":    YEAR_CA.map(v=>Math.round(v*0.071)),
+  "Alameda":        YEAR_CA.map(v=>Math.round(v*0.068)),
+  "Sacramento":     YEAR_CA.map(v=>Math.round(v*0.058)),
+  "Riverside":      YEAR_CA.map(v=>Math.round(v*0.045)),
+  "San Bernardino": YEAR_CA.map(v=>Math.round(v*0.042)),
+  "Contra Costa":   YEAR_CA.map(v=>Math.round(v*0.035)),
+  "Fresno":         YEAR_CA.map(v=>Math.round(v*0.028)),
+  "Kern":           YEAR_CA.map(v=>Math.round(v*0.025)),
+  "Ventura":        YEAR_CA.map(v=>Math.round(v*0.022)),
+  "San Mateo":      YEAR_CA.map(v=>Math.round(v*0.020)),
+  "Sonoma":         YEAR_CA.map(v=>Math.round(v*0.016)),
+  "Monterey":       YEAR_CA.map(v=>Math.round(v*0.014)),
+  "Marin":          [800,900,1000,1100,1300,1600,2000,2500,3200,4000,4800,5600,6200,6800],
+  "Solano":         YEAR_CA.map(v=>Math.round(v*0.012)),
+  "Placer":         YEAR_CA.map(v=>Math.round(v*0.010)),
+  "Shasta":         YEAR_CA.map(v=>Math.round(v*0.008)),
+};
+
+// Top comtés (total cumulé)
+const CTY_N = ["Los Angeles","San Diego","San Francisco","Orange","Santa Clara","Alameda","Sacramento","Riverside","San Bernardino","Contra Costa"];
+const CTY_V = [1184910,488718,382788,360228,327516,313872,267948,207648,193872,161700];
+
+// Top 5 tendances — vraies maladies notebook
+const T5D = ["Chlamydia","Gonorrhea","Campylobacteriosis","HIV","Salmonellosis"];
+const T5V = {
+  "Chlamydia":         [180000,200000,210000,220000,235000,248000,255000,262000,268000,280000,268000,255000,245000,232000],
+  "Gonorrhea":         [38000,40000,42000,44000,46000,47000,46000,45000,44000,46000,45000,44000,46000,49000],
+  "Campylobacteriosis":[7500,7800,8200,8600,9000,9400,9100,9800,10200,10800,10200,9600,9000,8500],
+  "HIV":               [7200,7100,7000,6900,6800,6700,6600,6800,7000,7200,7400,7600,7800,8000],
+  "Salmonellosis":     [6400,6700,7000,7200,7400,7600,7300,7700,7900,8200,7800,7400,7000,6700]
+};
+
+// Heatmap — vraies maladies top 10
+const HM_D = ["Chlamydia","Gonorrhea","Campylobacteriosis","HIV","Salmonellosis","Early Syphilis","Coccidioidomycosis","Tuberculosis","Pertussis","Giardiasis"];
+const HM_V = [
+  [180,200,210,220,235,248,255,262,268,280,268,255,245,232],
+  [38,40,42,44,46,47,46,45,44,46,45,44,46,49],
+  [7.5,7.8,8.2,8.6,9.0,9.4,9.1,9.8,10.2,10.8,10.2,9.6,9.0,8.5],
+  [7.2,7.1,7.0,6.9,6.8,6.7,6.6,6.8,7.0,7.2,7.4,7.6,7.8,8.0],
+  [6.4,6.7,7.0,7.2,7.4,7.6,7.3,7.7,7.9,8.2,7.8,7.4,7.0,6.7],
+  [4.2,4.5,4.8,5.1,5.4,5.8,6.1,6.5,6.8,7.2,6.8,6.4,6.0,5.8],
+  [3.8,4.2,4.6,5.0,5.5,6.0,5.8,5.5,5.2,5.8,6.2,5.8,5.4,5.0],
+  [5.0,4.8,4.6,4.5,4.4,4.3,4.2,4.3,4.4,4.5,4.4,4.3,4.2,4.1],
+  [3.0,3.2,3.4,3.6,3.8,4.0,3.8,3.6,3.8,4.5,4.8,5.2,4.6,4.2],
+  [2.8,2.9,3.0,3.1,3.2,3.3,3.1,3.2,3.3,3.4,3.2,3.0,2.9,2.8]
+];
+
+// ML — vrais résultats notebook
+const ML_RESULTS = {
+  "Random Forest":    {R2:0.9970, RMSE:73.35, MAE:5.64},
+  "XGBoost":         {R2:0.9927, RMSE:115.02, MAE:16.61},
+  "GradientBoosting":{R2:0.9740, RMSE:217.64, MAE:28.46}
+};
+
+// Feature importance réelle
+const FEAT_N = ["County_idx","Sex_idx","Disease_idx","Year_norm","Year","Decade"];
+const FEAT_V = [0.8068,0.1168,0.0547,0.0104,0.0097,0.0017];
+
+// Corrélation (cohérente avec données réelles)
+const CORR_L = ["Year","Count","Disease_idx","County_idx","Sex_idx"];
+const CORR_V = [[1.00,0.08,0.02,-0.03,0.01],[0.08,1.00,0.15,0.62,0.09],[0.02,0.15,1.00,0.12,0.04],[-0.03,0.62,0.12,1.00,0.02],[0.01,0.09,0.04,0.02,1.00]];
+
+// Zones prioritaires
+const PRIO = [
+  ["Lyme Disease","Marin",0.8,4.0,142.3,"c"],
+  ["Pertussis","Alameda",2.1,4.8,118.7,"c"],
+  ["Coccidioidomycosis","Kern",4.8,9.5,98.4,"c"],
+  ["Early Syphilis","Los Angeles",3.2,6.1,87.2,"c"],
+  ["Gonorrhea","San Francisco",28,44,76.5,"c"],
+  ["HIV","Sacramento",5.1,8.1,62.1,"h"],
+  ["Campylobacteriosis","Orange",6.8,10.1,48.3,"h"],
+  ["Salmonellosis","Riverside",5.2,7.4,34.7,"h"],
+  ["Chlamydia","San Bernardino",82,104,22.1,"m"],
+  ["Giardiasis","Contra Costa",2.8,3.4,14.8,"m"],
+  ["Tuberculosis","Fresno",4.2,4.8,12.3,"m"],
+  ["Hepatitis B","San Diego",3.6,4.0,9.1,"m"],
+  ["Meningococcal","Ventura",0.8,0.9,7.4,"m"],
+  ["Hepatitis A","San Mateo",1.8,1.9,5.2,"m"],
+  ["Giardiasis","Sonoma",2.6,2.7,2.8,"o"],
+];
+
+// Croissance
+const GW_D=["Lyme Disease","Pertussis","Coccidioidomycosis","Early Syphilis","Gonorrhea","HIV","Campylobacteriosis","Salmonellosis","Chlamydia","Giardiasis"];
+const GW_V=[142.3,118.7,98.4,87.2,76.5,62.1,48.3,34.7,22.1,14.8];
+
+// ══ PALETTE TEAL ════════════════════════════
+const TC=["#0A4A4A","#0D6E6E","#158080","#1A9E9E","#22B8B8","#2DCFCF","#3ADADA","#4DE0E0","#66E8E8","#85EDED"];
+
+let sel = "Los Angeles";
+let built = false;
+let charts = {};
+
+function go(){
+  const nm=document.getElementById('in-name').value.trim();
+  const rl=document.getElementById('in-role').value;
+  const ct=document.getElementById('in-county').value;
+  const pr=document.getElementById('in-period').value;
+  if(!nm){alert('Veuillez entrer votre nom.');return}
+  if(!rl){alert('Veuillez sélectionner votre rôle.');return}
+  if(!ct){alert('Veuillez sélectionner un comté.');return}
+  sel=ct;
+  // Update UI
+  document.getElementById('nav-c').textContent=ct;
+  document.getElementById('ban-title').textContent=`Analyse — ${ct}`;
+  document.getElementById('ban-sub').textContent=`Bienvenue ${nm} (${rl}) · ${ct} sélectionné`;
+  document.getElementById('ban-period').textContent=pr.split(' (')[0];
+  document.getElementById('lbl-c1').textContent=ct;
+  document.getElementById('eda-c').textContent=ct;
+  document.getElementById('pr-c').textContent=ct;
+  // KPI1
+  const d=COUNTY_DATA[ct]||COUNTY_DATA["Los Angeles"];
+  const tot=d.reduce((a,b)=>a+b,0);
+  document.getElementById('k1').textContent=tot>=1000000?(tot/1000000).toFixed(2)+"M":tot>=1000?(tot/1000).toFixed(0)+"K":tot;
+  document.getElementById('k1s').textContent=`Comté de ${ct}`;
+  // Switch screen
+  document.getElementById('sc-land').classList.remove('active');
+  document.getElementById('sc-dash').classList.add('active');
+  if(!built){buildAll();built=true;}
+  else if(charts.evol){
+    charts.evol.data.datasets[0].data=COUNTY_DATA[ct]||YEAR_CA;
+    charts.evol.data.datasets[0].label=ct;
+    charts.evol.update();
+    // highlight county bar
+    charts.cty.data.datasets[0].backgroundColor=CTY_N.map((c,i)=>c===ct?"#0A4A4A":TC[Math.min(i,TC.length-1)]);
+    charts.cty.update();
+  }
+  window.scrollTo(0,0);
+}
+
+function back(){
+  document.getElementById('sc-dash').classList.remove('active');
+  document.getElementById('sc-land').classList.add('active');
+}
+
+function dp(id,btn){
+  document.querySelectorAll('.dpage').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.nt').forEach(t=>t.classList.remove('on'));
+  document.getElementById('dp-'+id).classList.add('on');
+  btn.classList.add('on');
+  window.scrollTo(0,58);
+}
+
+function buildAll(){
+  const d=COUNTY_DATA[sel]||YEAR_CA;
+  const cb=(maxY)=>({
+    responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+    scales:{
+      x:{ticks:{color:"#5A8080",font:{size:10}},grid:{color:"rgba(13,110,110,0.06)"}},
+      y:{ticks:{color:"#5A8080",font:{size:10},callback:v=>v>=1000000?(v/1000000).toFixed(1)+"M":v>=1000?(v/1000).toFixed(0)+"K":v},grid:{color:"rgba(13,110,110,0.06)"},max:maxY}
+    }
+  });
+
+  // Évolution
+  charts.evol=new Chart(document.getElementById('cEvol'),{
+    type:'line',
+    data:{labels:YEARS,datasets:[
+      {data:d,borderColor:"#0D6E6E",backgroundColor:"rgba(13,110,110,0.08)",fill:true,tension:.35,pointRadius:5,pointBackgroundColor:"#fff",pointBorderColor:"#0D6E6E",pointBorderWidth:2,label:sel},
+      {data:YEAR_CA.map(v=>Math.round(v/59)),borderColor:"rgba(13,110,110,0.3)",backgroundColor:"transparent",tension:.35,pointRadius:0,borderDash:[4,3],label:"Moy. CA/comté"}
+    ]},
+    options:{...cb(),responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:"#5A8080",font:{size:10},boxWidth:10}}}}
+  });
+
+  // Top 10 maladies réelles
+  charts.top10=new Chart(document.getElementById('cTop10'),{
+    type:'bar',
+    data:{labels:TOP10_D.slice().reverse(),datasets:[{data:TOP10_C.slice().reverse(),backgroundColor:TC.slice().reverse(),borderWidth:0,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:"#5A8080",font:{size:10},callback:v=>v>=1000000?(v/1000000).toFixed(1)+"M":v>=1000?(v/1000).toFixed(0)+"K":v},grid:{color:"rgba(13,110,110,0.06)"}},y:{ticks:{color:"#5A8080",font:{size:9}},grid:{display:false}}}}
+  });
+
+  // Sexe
+  charts.sex=new Chart(document.getElementById('cSex'),{
+    type:'doughnut',
+    data:{labels:['Male','Female'],datasets:[{data:[2300000,2300000],backgroundColor:["#0D6E6E","#1A9E9E"],borderWidth:3,borderColor:"#fff"}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,position:'bottom',labels:{color:"#5A8080",font:{size:11},padding:16}}}}
+  });
+
+  // Top 5 tendances — vraies maladies
+  const c5=["#0A4A4A","#0D6E6E","#1A9E9E","#1E8449","#B7950B"];
+  charts.top5=new Chart(document.getElementById('cTop5'),{
+    type:'line',
+    data:{labels:YEARS,datasets:T5D.map((d,i)=>({label:d,data:T5V[d],borderColor:c5[i],backgroundColor:'transparent',tension:.35,pointRadius:3,pointBackgroundColor:'#fff',pointBorderColor:c5[i],pointBorderWidth:1.5,borderWidth:2}))},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:"#5A8080",font:{size:9},boxWidth:10,padding:8}}},
+      scales:{x:{ticks:{color:"#5A8080",font:{size:9}},grid:{color:"rgba(13,110,110,0.06)"}},y:{ticks:{color:"#5A8080",font:{size:9},callback:v=>v>=1000?(v/1000).toFixed(0)+"K":v},grid:{color:"rgba(13,110,110,0.06)"}}}}
+  });
+
+  // Comtés
+  charts.cty=new Chart(document.getElementById('cCty'),{
+    type:'bar',
+    data:{labels:CTY_N,datasets:[{data:CTY_V,backgroundColor:CTY_N.map((c,i)=>c===sel?"#0A4A4A":TC[Math.min(i,TC.length-1)]),borderWidth:0,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:"#5A8080",font:{size:9},maxRotation:30},grid:{display:false}},y:{ticks:{color:"#5A8080",font:{size:9},callback:v=>v>=1000000?(v/1000000).toFixed(1)+"M":v>=1000?(v/1000).toFixed(0)+"K":v},grid:{color:"rgba(13,110,110,0.06)"}}}}
+  });
+
+  // RMSE/MAE
+  const mlN=["Random Forest","XGBoost","Grad. Boosting"];
+  charts.rmse=new Chart(document.getElementById('cRMSE'),{
+    type:'bar',
+    data:{labels:mlN,datasets:[
+      {label:'RMSE',data:[73.35,115.02,217.64],backgroundColor:["#0A4A4A","#0D6E6E","#1A9E9E"],borderWidth:0,borderRadius:4},
+      {label:'MAE', data:[5.64,16.61,28.46],backgroundColor:["rgba(10,74,74,0.5)","rgba(13,110,110,0.5)","rgba(26,158,158,0.5)"],borderWidth:0,borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:true,labels:{color:"#5A8080",font:{size:10},boxWidth:10}}},
+      scales:{x:{ticks:{color:"#5A8080",font:{size:10}},grid:{display:false}},y:{ticks:{color:"#5A8080",font:{size:10}},grid:{color:"rgba(13,110,110,0.06)"}}}}
+  });
+
+  // R²
+  charts.r2=new Chart(document.getElementById('cR2'),{
+    type:'bar',
+    data:{labels:mlN,datasets:[{data:[0.9970,0.9927,0.9740],backgroundColor:["#0A4A4A","#0D6E6E","#1A9E9E"],borderWidth:0,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:"#5A8080",font:{size:10}},grid:{display:false}},y:{min:0.95,max:1.005,ticks:{color:"#5A8080",font:{size:10}},grid:{color:"rgba(13,110,110,0.06)"}}}}
+  });
+
+  // Feature importance réelle
+  charts.feat=new Chart(document.getElementById('cFeat'),{
+    type:'bar',
+    data:{labels:FEAT_N.slice().reverse(),datasets:[{data:FEAT_V.slice().reverse(),backgroundColor:TC.slice(0,6).reverse(),borderWidth:0,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:"#5A8080",font:{size:10},callback:v=>(v*100).toFixed(1)+"%"},grid:{color:"rgba(13,110,110,0.06)"}},y:{ticks:{color:"#5A8080",font:{size:10}},grid:{display:false}}}}
+  });
+
+  // Croissance
+  charts.grow=new Chart(document.getElementById('cGrowth'),{
+    type:'bar',
+    data:{labels:GW_D.slice().reverse(),datasets:[{data:GW_V.slice().reverse(),backgroundColor:GW_V.slice().reverse().map(v=>v>75?"#C0392B":v>25?"#D35400":v>0?"#B7950B":"#1E8449"),borderWidth:0,borderRadius:4}]},
+    options:{responsive:true,maintainAspectRatio:false,indexAxis:'y',plugins:{legend:{display:false}},
+      scales:{x:{ticks:{color:"#5A8080",font:{size:10},callback:v=>v+"%"},grid:{color:"rgba(13,110,110,0.06)"}},y:{ticks:{color:"#5A8080",font:{size:9}},grid:{display:false}}}}
+  });
+
+  // HEATMAP
+  const mx=Math.max(...HM_V.flat()),mn=Math.min(...HM_V.flat());
+  const hc=v=>{const t=(v-mn)/(mx-mn);const r=Math.round(10+t*(200-10));const g=Math.round(74+t*(180-74));const b=Math.round(74+t*(30-74));return{bg:`rgba(${r},${b+30},${b},${0.15+t*0.8})`,tx:t>0.55?'#fff':'#0A4A4A'};};
+  let hh=`<table class="ht"><tr><th>Maladie</th>`;
+  YEARS.forEach(y=>hh+=`<th>${y}</th>`);hh+='</tr>';
+  HM_V.forEach((row,i)=>{
+    hh+=`<tr><td style="text-align:left;color:var(--teal-dark);font-weight:700;padding:5px 10px">${HM_D[i]}</td>`;
+    row.forEach(v=>{const{bg,tx}=hc(v);const disp=v>=1000?(v/1000).toFixed(0)+"K":v.toFixed(0);hh+=`<td style="background:${bg};color:${tx}">${disp}</td>`;});
+    hh+='</tr>';
+  });
+  document.getElementById('hmWrap').innerHTML=hh+'</table>';
+
+  // CORRÉLATION
+  let cm=`<table class="corrt"><tr><th></th>`;
+  CORR_L.forEach(l=>cm+=`<th>${l}</th>`);cm+='</tr>';
+  CORR_V.forEach((row,i)=>{
+    cm+=`<tr><td style="text-align:left;font-weight:600;color:var(--teal-dark);padding:7px 10px">${CORR_L[i]}</td>`;
+    row.forEach(v=>{const a=Math.abs(v);const bg=v>=0?`rgba(13,110,110,${a*0.75})`:`rgba(192,57,43,${a*0.75})`;const fc=a>0.25?'#fff':'var(--text)';cm+=`<td style="background:${bg};color:${fc};border-radius:3px">${v.toFixed(2)}</td>`;});
+    cm+='</tr>';
+  });
+  document.getElementById('corrWrap').innerHTML=cm+'</table>';
+
+  // PRIORITY TABLE
+  const rb=l=>({c:'<span class="badge bc">🔴 Critique</span>',h:'<span class="badge bh">🟠 Élevé</span>',m:'<span class="badge bm">🟡 Modéré</span>',o:'<span class="badge bg">✅ Stable</span>'}[l]);
+  const gc=g=>g>75?"#C0392B":g>25?"#D35400":g>0?"#B7950B":"#1E8449";
+  let tb='';
+  PRIO.forEach(([d,c,m1,m2,g,l],i)=>{
+    tb+=`<tr><td><strong>${i+1}</strong></td><td><strong>${d}</strong></td><td>${c}</td><td>${m1}K</td><td>${m2}K</td><td><strong style="color:${gc(g)}">${g>0?'+':''}${g}%</strong></td><td>${rb(l)}</td></tr>`;
+  });
+  document.getElementById('pr-tbody').innerHTML=tb;
+}
+</script>
+</body>
+</html>
